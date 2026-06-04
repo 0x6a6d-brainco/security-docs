@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal GitHub Account Risk in Enterprise Orgs — BrainCo</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      margin: 0;
+      padding: 24px;
+    }
+    h1 {
+      text-align: center;
+      color: #f0883e;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      text-align: center;
+      color: #8b949e;
+      font-size: 0.85rem;
+      margin-bottom: 28px;
+    }
+    .diagram-wrapper {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 28px;
+      max-width: 1060px;
+      margin: 0 auto 32px;
+    }
+    .legend {
+      max-width: 1060px;
+      margin: 0 auto 32px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #8b949e;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-red    { background: #da3633; }
+    .dot-orange { background: #f0883e; }
+    .dot-blue   { background: #388bfd; }
+    .dot-green  { background: #3fb950; }
+    .dot-purple { background: #bc8cff; }
+
+    .callout {
+      max-width: 1060px;
+      margin: 0 auto 16px;
+      background: #1f1400;
+      border: 1px solid #f0883e;
+      border-left: 4px solid #f0883e;
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: #e6ac5a;
+      line-height: 1.6;
+    }
+    .callout strong { color: #f0883e; }
+  </style>
+</head>
+<body>
+
+<h1>Targeted Attack via Personal GitHub Accounts — BrainCo</h1>
+<p class="subtitle">Attacker enumerates BrainCo employees, then surgically acquires their leaked credentials</p>
+
+<div class="callout">
+  <strong>Why targeted attacks are worse than opportunistic ones:</strong>
+  Public GitHub org membership and LinkedIn profiles let any attacker build a precise employee list.
+  They then search dark web markets specifically for those individuals' leaked SSH keys, PATs, or email credentials —
+  turning a generic data-breach listing into a direct key to BrainCo's codebase.
+</div>
+
+<div class="diagram-wrapper">
+  <div class="mermaid">
+flowchart TD
+    %% ── Attacker ─────────────────────────────────────────────
+    ATK(["👤 Targeted Attacker"])
+
+    %% ── Phase 0: Reconnaissance ──────────────────────────────
+    subgraph RECON["🔍  Phase 1 — Employee Reconnaissance"]
+        direction LR
+        R1["💼 LinkedIn Search\n'Works at BrainCo'"]
+        R2["🐙 GitHub Org Membership\ngithub.com/brainco\n(public by default)"]
+        R3["📋 Target List Built\nName · GitHub handle\n· Personal email"]
+    end
+
+    %% ── Phase 1: Dark Web Lookup ─────────────────────────────
+    subgraph DARKWEB["🕶️  Phase 2 — Dark Web Acquisition"]
+        direction LR
+        DW1["🔎 Search breach databases\n& dark web markets\nfor each employee"]
+        DW2{"Credential found?"}
+        DW3["💳 Purchase leaked SSH key\nor Personal Access Token"]
+        DW4["📧 Purchase compromised\npersonal email account"]
+    end
+
+    %% ── Attack Chain A: Stolen Credential ────────────────────
+    subgraph CHAIN1["⚡  Chain A — Direct Credential Use"]
+        direction TB
+        A1["🗝️ Use purchased SSH key\nor PAT directly against GitHub"]
+        A2["✅ Authenticated as\nBrainCo developer"]
+    end
+
+    %% ── Attack Chain B: Email → Account Takeover ─────────────
+    subgraph CHAIN2["⚡  Chain B — Email → GitHub Takeover"]
+        direction TB
+        B1["📬 Log in to developer's\npersonal email account"]
+        B2["🔑 Trigger GitHub\n'Forgot Password' reset"]
+        B3["✅ Full GitHub account\ntakeover — no GitHub\ncredential needed"]
+    end
+
+    %% ── Pivot ────────────────────────────────────────────────
+    PIVOT["🚨 Attacker is now authenticated\nas a BrainCo org member on GitHub"]
+
+    %% ── Blast Radius ─────────────────────────────────────────
+    subgraph BLAST["💥  BrainCo Blast Radius"]
+        direction LR
+        BL1["📦 Exfiltrate\nprivate source code"]
+        BL2["💣 Push backdoors\nor malicious commits"]
+        BL3["🔧 Tamper with\nCI/CD pipelines"]
+        BL4["🔐 Harvest secrets &\nAPI keys from repos"]
+        BL5["👥 Add attacker\nalias accounts to org"]
+    end
+
+    IMPACT["☠️  Supply Chain Compromise · Data Breach\nRansomware · Regulatory Fines · Reputational Damage"]
+
+    %% ── Why This Works ───────────────────────────────────────
+    ROOT["⚙️  No enterprise SSO enforced\nPersonal accounts allowed in BrainCo org\nAuthentication bypasses corporate IdP & MFA"]
+
+    %% ── Flows ────────────────────────────────────────────────
+    ATK --> RECON
+    R1 & R2 --> R3
+    R3 -->|"search dark web\nfor each target"| DW1
+    DW1 --> DW2
+    DW2 -->|"SSH key / PAT found"| DW3
+    DW2 -->|"email account found"| DW4
+
+    DW3 --> A1 --> A2
+    DW4 --> B1 --> B2 --> B3
+
+    A2 --> PIVOT
+    B3 --> PIVOT
+
+    ROOT -.->|"enables"| PIVOT
+
+    PIVOT -->|"org member permissions apply"| BLAST
+    BL1 & BL2 & BL3 & BL4 & BL5 --> IMPACT
+
+    %% ── Styles ───────────────────────────────────────────────
+    classDef attacker   fill:#da3633,color:#fff,stroke:#ff7b72,stroke-width:2px,font-weight:bold
+    classDef recon      fill:#1a1f35,color:#a5b4fc,stroke:#6366f1,stroke-width:1.2px
+    classDef darkweb    fill:#1a0e2e,color:#bc8cff,stroke:#8b5cf6,stroke-width:1.2px
+    classDef chain1node fill:#1a2b1a,color:#7ee787,stroke:#3fb950,stroke-width:1.2px
+    classDef chain2node fill:#2b1a1a,color:#ffa198,stroke:#f0883e,stroke-width:1.2px
+    classDef pivot      fill:#4d1212,color:#ff7b72,stroke:#da3633,stroke-width:2.5px,font-weight:bold
+    classDef blast      fill:#161b22,color:#e6edf3,stroke:#30363d,stroke-width:1px
+    classDef impact     fill:#6e1717,color:#ffa198,stroke:#da3633,stroke-width:2.5px,font-weight:bold
+    classDef rootcause  fill:#0d2137,color:#79c0ff,stroke:#388bfd,stroke-width:1.5px,stroke-dasharray:5 3
+
+    class ATK attacker
+    class R1,R2,R3 recon
+    class DW1,DW2,DW3,DW4 darkweb
+    class A1,A2 chain1node
+    class B1,B2,B3 chain2node
+    class PIVOT pivot
+    class BL1,BL2,BL3,BL4,BL5 blast
+    class IMPACT impact
+    class ROOT rootcause
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot dot-red"></div> Attacker actions &amp; blast radius</div>
+  <div class="legend-item"><div class="dot dot-purple"></div> Dark web acquisition phase</div>
+  <div class="legend-item"><div class="dot" style="background:#6366f1"></div> Reconnaissance phase</div>
+  <div class="legend-item"><div class="dot dot-green"></div> Chain A: direct credential use</div>
+  <div class="legend-item"><div class="dot dot-orange"></div> Chain B: email → GitHub takeover</div>
+  <div class="legend-item"><div class="dot dot-blue"></div> Root cause (missing SSO enforcement)</div>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      background: '#161b22',
+      primaryColor: '#21262d',
+      primaryTextColor: '#e6edf3',
+      lineColor: '#8b949e',
+      edgeLabelBackground: '#161b22',
+      fontSize: '13px'
+    },
+    flowchart: { curve: 'basis', padding: 20 }
+  });
+</script>
+</body>
+</html>
